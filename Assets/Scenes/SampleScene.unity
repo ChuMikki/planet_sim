@@ -377,13 +377,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 297d1762a8fb5124a82aefab0be8b7c5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  spriteRenderer: {fileID: 1246859356}
-  Radius: 0.5
-  density: 1
-  Mass: 0
-  restitution: 1
-  velocity: {x: 0, y: 1, z: 0}
-  partner: {fileID: 1867866572}
 --- !u!212 &1246859356
 SpriteRenderer:
   m_ObjectHideFlags: 0
@@ -585,10 +578,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 37265a009d821cf4a83140dce15771cc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  MAX_DENSITY: 5
-  G: 20
+  G: 6
   body1: {fileID: 1246859354}
+  c1: {x: 0, y: 0, z: 0}
+  v1: {x: 0, y: 0, z: 0}
+  r1: 5
+  density1: 10
   body2: {fileID: 1867866572}
+  c2: {x: 8, y: 0, z: 0}
+  v2: {x: 0, y: 8, z: 0}
+  r2: 0.1
+  density2: 1
   tmp: {fileID: 954654785}
 --- !u!4 &1836958469
 Transform:
@@ -635,13 +635,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 297d1762a8fb5124a82aefab0be8b7c5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  spriteRenderer: {fileID: 1867866574}
-  Radius: 0.5
-  density: 1
-  Mass: 0
-  restitution: 1
-  velocity: {x: 0, y: -1, z: 0}
-  partner: {fileID: 1246859354}
 --- !u!212 &1867866574
 SpriteRenderer:
   m_ObjectHideFlags: 0
