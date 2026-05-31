@@ -20,13 +20,15 @@ public class csc : MonoBehaviour
     public float r2;
     public float density2;
     float mass2;
+
+    bool hasCollided = false;
  
     public TextMeshProUGUI tmp;    
 
     private void Start()
     {
-        mass1 = Mathf.PI * Mathf.Pow(r1, 2);
-        mass2 = Mathf.PI * Mathf.Pow(r2, 2);
+        mass1 = Mathf.PI * Mathf.Pow(r1, 2) * density1;
+        mass2 = Mathf.PI * Mathf.Pow(r2, 2) * density2;
 
         body1.transform.localScale = 2 * new Vector3(r1, r1, r1);
         body2.transform.localScale = 2 * new Vector3(r2, r2, r2);
@@ -36,16 +38,29 @@ public class csc : MonoBehaviour
     }
 
     private void Update()
-    {       
-        Vector3 r1 = c1 - c2;
+    {
+        Vector3 C = c1 - c2;
         float t = Time.deltaTime;
         
         //conservation data display
         Vector3 P = mass1 * v1 + mass2 * v2;
-        float E = totalE(v1, v2, r1);
+        float E = totalE(v1, v2, C);
         tmp.text = $"E: {E}\nP: {P}";
 
-        rk4(ref v1, ref c1, mass1, ref v2, ref c2, mass2, t, G);
+        if(hasCollided && !((C).magnitude <= (r1 + r2)))
+        {
+            hasCollided = false;
+        }
+
+        if(!hasCollided && (C).magnitude <= (r1 + r2))
+        {
+            elasticCollision(C, ref v1, mass1, ref v2, mass2, 1);
+            hasCollided = true;
+        }
+        else {
+            rk4(ref v1, ref c1, mass1, ref v2, ref c2, mass2, t, G);
+        }
+        
                 
         //update visuals
         body1.transform.position = c1;
@@ -54,7 +69,7 @@ public class csc : MonoBehaviour
 
     float totalE(Vector3 v1, Vector3 v2, Vector3 r)
     {
-        float gravPE = -(G * mass1 * mass2) / Mathf.Abs(r.magnitude);
+        float gravPE = (G * mass1 * mass2) / r.magnitude;
 
         float totalKE = 0.5f * (mass1 * v1.sqrMagnitude) + (mass2 * v2.sqrMagnitude);
 
@@ -106,5 +121,17 @@ public class csc : MonoBehaviour
     float tiemOfCollision()
     {
         return -1;
+    }
+
+    void elasticCollision(Vector3 C, ref Vector3 v1, float m1, ref Vector3 v2, float m2, float e)
+    {
+        float M = m1 + m2;
+        Vector3 V = v1 - v2;
+
+        Vector3 vHat1 = v1 - e*(2 * m2 / M) * (Vector3.Dot(V, C) / C.sqrMagnitude) * C;
+        Vector3 vHat2 = v2 - e*(2 * m1 / M) * (Vector3.Dot(V, C) / C.sqrMagnitude) * -C;
+
+        v1 = vHat1;
+        v2 = vHat2;
     }
 }

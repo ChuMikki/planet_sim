@@ -578,16 +578,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 37265a009d821cf4a83140dce15771cc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  G: 6
+  G: 10
   body1: {fileID: 1246859354}
-  c1: {x: 0, y: 0, z: 0}
+  c1: {x: -3, y: 0, z: 0}
   v1: {x: 0, y: 0, z: 0}
-  r1: 5
-  density1: 10
+  r1: 1
+  density1: 1
   body2: {fileID: 1867866572}
-  c2: {x: 8, y: 0, z: 0}
-  v2: {x: 0, y: 8, z: 0}
-  r2: 0.1
+  c2: {x: 3, y: 0, z: 0}
+  v2: {x: 0, y: 0, z: 0}
+  r2: 1
   density2: 1
   tmp: {fileID: 954654785}
 --- !u!4 &1836958469
