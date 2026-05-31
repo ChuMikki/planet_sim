@@ -45,12 +45,7 @@ public class csc : MonoBehaviour
         float E = totalE(v1, v2, r1);
         tmp.text = $"E: {E}\nP: {P}";
 
-        Vector3[] stateVector = rk4(v1, c1, mass1, v2, c2, mass2, t, G);
-
-        c1 = stateVector[0];
-        v1 = stateVector[1];
-        c2 = stateVector[2];
-        v2 = stateVector[3];
+        rk4(ref v1, ref c1, mass1, ref v2, ref c2, mass2, t, G);
                 
         //update visuals
         body1.transform.position = c1;
@@ -59,7 +54,7 @@ public class csc : MonoBehaviour
 
     float totalE(Vector3 v1, Vector3 v2, Vector3 r)
     {
-        float gravPE = -(G * mass1 * mass2) / r.magnitude;
+        float gravPE = -(G * mass1 * mass2) / Mathf.Abs(r.magnitude);
 
         float totalKE = 0.5f * (mass1 * v1.sqrMagnitude) + (mass2 * v2.sqrMagnitude);
 
@@ -69,42 +64,47 @@ public class csc : MonoBehaviour
     }
 
 
-    //arrays to just Vector3, change return type with something cleaner,
-    //could calculate sqrt only once if better written, probably put code in a for loop
-    Vector3[] rk4(Vector3 initV1, Vector3 initC1, float m1,
-                  Vector3 initV2, Vector3 initC2, float m2, float dT, float G)
+    //could calculate sqrt only once if better written
+    void rk4(ref Vector3 initV1, ref Vector3 initC1, float m1,
+                  ref Vector3 initV2, ref Vector3 initC2, float m2, float dT, float G)
     {
-        Vector3[] k1v = new Vector3[4];
-        Vector3[] k1x = new Vector3[4];
-        Vector3[] k2v = new Vector3[4];
-        Vector3[] k2x = new Vector3[4];
 
-        Vector3 r0 = initC1 - initC2;
-        k1x[0] = initV1;
-        k2x[0] = initV2;
-        k1v[0] = -((G * m2) / Vector3.Dot(r0, r0)) * r0.normalized;
-        k2v[0] =  ((G * m1) / Vector3.Dot(r0, r0)) * r0.normalized;
-        Vector3 r1 = (initC1 + k1x[0]*(dT/2)) - (initC2 + k2x[0] * (dT / 2));
-        k1x[1] = initV1 + k1v[0] * (dT / 2);
-        k2x[1] = initV2 + k2v[0] * (dT / 2);
-        k1v[1] = -((G * m2) / Vector3.Dot(r1, r1)) * r1.normalized;
-        k2v[1] = ((G * m1) / Vector3.Dot(r1, r1)) * r1.normalized;
-        Vector3 r2 = (initC1 + k1x[1] * (dT / 2)) - (initC2 + k2x[1] * (dT / 2));
-        k1x[2] = initV1 + k1v[1] * (dT / 2);
-        k2x[2] = initV2 + k2v[1] * (dT / 2);
-        k1v[2] = -((G * m2) / Vector3.Dot(r2, r2)) * r2.normalized;
-        k2v[2] = ((G * m1) / Vector3.Dot(r2, r2)) * r2.normalized;
-        Vector3 r3 = (initC1 + k1x[2] * (dT)) - (initC2 + k2x[2] * (dT));
-        k1x[3] = initV1 + k1v[2] * (dT);
-        k2x[3] = initV2 + k2v[2] * (dT);
-        k1v[3] = -((G * m2) / Vector3.Dot(r3, r3)) * r3.normalized;
-        k2v[3] = ((G * m1) / Vector3.Dot(r3, r3)) * r3.normalized;
+        Vector3 r = initC1 - initC2;
+        Vector3 k1x1 = initV1;
+        Vector3 k2x1 = initV2;
+        float rCubed = r.sqrMagnitude * r.magnitude;
+        Vector3 k1v1 = -((G * m2) / rCubed) * r;
+        Vector3 k2v1 =  ((G * m1) / rCubed) * r;
 
-        Vector3[] V = { initC1 + dT * ((k1x[0] + 2 * k1x[1] + 2 * k1x[2] + k1x[3]) / 6),
-                        initV1 + dT * ((k1v[0] + 2 * k1v[1] + 2 * k1v[2] + k1v[3]) / 6),
-                        initC2 + dT * ((k2x[0] + 2 * k2x[1] + 2 * k2x[2] + k2x[3]) / 6),
-                        initV2 + dT * ((k2v[0] + 2 * k2v[1] + 2 * k2v[2] + k2v[3]) / 6)};
+        r = (initC1 + k1x1*(dT/2)) - (initC2 + k2x1 * (dT / 2));
+        Vector3 k1x2 = initV1 + k1v1 * (dT / 2);
+        Vector3 k2x2 = initV2 + k2v1 * (dT / 2);
+        rCubed = r.sqrMagnitude * r.magnitude;
+        Vector3 k1v2 = -((G * m2) / rCubed) * r;
+        Vector3 k2v2 = ((G * m1) / rCubed) * r;
 
-        return V;
+        r = (initC1 + k1x2 * (dT / 2)) - (initC2 + k2x2 * (dT / 2));
+        Vector3 k1x3 = initV1 + k1v2 * (dT / 2);
+        Vector3 k2x3 = initV2 + k2v2 * (dT / 2);
+        rCubed = r.sqrMagnitude * r.magnitude;
+        Vector3 k1v3 = -((G * m2) / rCubed) * r;
+        Vector3 k2v3 = ((G * m1) / rCubed) * r;
+        
+        r = (initC1 + k1x3 * (dT)) - (initC2 + k2x3 * (dT));
+        Vector3 k1x4 = initV1 + k1v3 * (dT);
+        Vector3 k2x4 = initV2 + k2v3 * (dT);
+        rCubed = r.sqrMagnitude * r.magnitude;
+        Vector3 k1v4 = -((G * m2) / rCubed) * r;
+        Vector3 k2v4 = ((G * m1) / rCubed) * r;
+
+        initC1 = initC1 + dT * ((k1x1 + 2 * k1x2 + 2 * k1x3 + k1x4) / 6);
+        initV1 = initV1 + dT * ((k1v1 + 2 * k1v2 + 2 * k1v3 + k1v4) / 6);
+        initC2 = initC2 + dT * ((k2x1 + 2 * k2x2 + 2 * k2x3 + k2x4) / 6);
+        initV2 = initV2 + dT * ((k2v1 + 2 * k2v2 + 2 * k2v3 + k2v4) / 6);
+    }
+
+    float tiemOfCollision()
+    {
+        return -1;
     }
 }
