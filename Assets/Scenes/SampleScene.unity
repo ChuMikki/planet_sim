@@ -579,15 +579,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   G: 10
+  e: 0.9
   body1: {fileID: 1246859354}
-  c1: {x: -3, y: 0, z: 0}
+  c1: {x: -5, y: 0, z: 0}
   v1: {x: 0, y: 0, z: 0}
   r1: 1
   density1: 1
   body2: {fileID: 1867866572}
   c2: {x: 3, y: 0, z: 0}
   v2: {x: 0, y: 0, z: 0}
-  r2: 1
+  r2: 5
   density2: 1
   tmp: {fileID: 954654785}
 --- !u!4 &1836958469

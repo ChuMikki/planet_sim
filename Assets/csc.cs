@@ -6,6 +6,7 @@ using UnityEngine.UI;
 public class csc : MonoBehaviour
 {
     public float G;
+    public float e;
     
     public GameObject body1;
     public Vector3 c1;
@@ -23,7 +24,7 @@ public class csc : MonoBehaviour
 
     bool hasCollided = false;
  
-    public TextMeshProUGUI tmp;    
+    public TextMeshProUGUI tmp;
 
     private void Start()
     {
@@ -54,7 +55,7 @@ public class csc : MonoBehaviour
 
         if(!hasCollided && (C).magnitude <= (r1 + r2))
         {
-            elasticCollision(C, ref v1, mass1, ref v2, mass2, 1);
+            elasticCollision(ref c1, ref v1, mass1,ref c2, ref v2, mass2, (r1 + r2), e);
             hasCollided = true;
         }
         else {
@@ -123,13 +124,22 @@ public class csc : MonoBehaviour
         return -1;
     }
 
-    void elasticCollision(Vector3 C, ref Vector3 v1, float m1, ref Vector3 v2, float m2, float e)
+    void elasticCollision(ref Vector3 c1, ref Vector3 v1, float m1, ref Vector3 c2, ref Vector3 v2, float m2, float R, float e)
     {
+        Vector3 C = c1 - c2;
+        float cm = C.magnitude;
+        Vector3 cn = C/cm;
+        
         float M = m1 + m2;
         Vector3 V = v1 - v2;
 
-        Vector3 vHat1 = v1 - e*(2 * m2 / M) * (Vector3.Dot(V, C) / C.sqrMagnitude) * C;
-        Vector3 vHat2 = v2 - e*(2 * m1 / M) * (Vector3.Dot(V, C) / C.sqrMagnitude) * -C;
+        float I = R - cm;
+        
+        c1 = c1 + I * (m2 / M) * cn;
+        c2 = c2 - I * (m1 / M) * cn;
+
+        Vector3 vHat1 = v1 - e*(2 * m2 / M) * (Vector3.Dot(V, C) / cm) * cn;
+        Vector3 vHat2 = v2 - e*(2 * m1 / M) * (Vector3.Dot(V, C) / cm) * -cn;
 
         v1 = vHat1;
         v2 = vHat2;
